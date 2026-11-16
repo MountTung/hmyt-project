@@ -5,7 +5,7 @@ Progress Test 2 (Week 10) — Machine Learning-Based Classification of Respirato
 | Field | Value |
 |---|---|
 | Team code | 176060 |
-| Topic slug |  |
+| Topic slug | respiratory_sound |
 | Fork URL | https://github.com/MountTung/hmyt-project/tree/main/submissions/respiratory_sound_team06 |
 | Branch | `gd5-proposed-model` |
 | Commit SHA (40 ký tự) | 17b69592f752b3fe01476f419781b53fc2a3248c) |
