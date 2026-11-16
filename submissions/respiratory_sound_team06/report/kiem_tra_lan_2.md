@@ -19,9 +19,9 @@ Progress Test 2 (Week 10) — Machine Learning-Based Classification of Respirato
 
 | Item | Value |
 |---|---|
-| Sources | Google Scholar, arXiv, the ICBHI challenge page / Papers with Code leaderboard for ICBHI (KIỂM TRA: ghi đúng nguồn nhóm đã dùng) |
+| Sources | Google Scholar, arXiv, the ICBHI challenge page / Papers with Code leaderboard for ICBHI  |
 | Queries | `respiratory sound classification ICBHI`; `lung sound device generalization`; `stethoscope domain shift respiratory sound`; `leave-one-device-out respiratory sound` (ĐIỀN thêm query thật) |
-| Year range | 2019–2026 (ICBHI database paper 2019 → latest preprint 05/2026) |
+| Year range | 2019–2026 |
 | Hits screened | ĐIỀN |
 | Papers kept in matrix | 11 (R1–R11 below) |
 
