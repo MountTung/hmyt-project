@@ -160,13 +160,12 @@ flowchart LR
 | I.RESULT_TRACE | ⚠️ | `results/` | Thật: không commit file kết quả | Commit 2 `results.csv` (309/363 số trong bảng khớp tự động) | 20233952 | ✅ |
 
 ### B3. Review nội bộ qua PR
-
-**Chưa đạt tại thời điểm soạn:** fork chỉ có `main` và `gd5-proposed-model`, không thấy PR nào (không có ref `refs/pull`). Kế hoạch: 2 PR dưới đây, người review khác tác giả.
+Hai PR, người review (20233952) khác tác giả (20233986). PR #1 được review sau khi merge.
 
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
-| **[ĐIỀN]** gd6 → gd5 (mã, kết quả, assert) | 20233952 | 20233986 | **[ĐIỀN sau khi review thật]** | **[ĐIỀN]** | **[ĐIỀN]** |
-| **[ĐIỀN]** gd7 → gd6 (tài liệu, họ tên, bài KT) | 20233986 | 20233952 | **[ĐIỀN sau khi review thật]** | **[ĐIỀN]** | **[ĐIỀN]** |
+| [#1](https://github.com/MountTung/hmyt-project/pull/1) gd6 → gd5 | 20233986 | 20233952 | Tag kết quả thiếu `--dur` nên có thể bỏ qua nhầm lượt 3,5 s | d7f531f | Mọi tham số làm đổi kết quả phải nằm trong tag |
+| [#2](https://github.com/MountTung/hmyt-project/pull/2) gd7 → gd6 | 20233986 | 20233952 | Bảng B3 ghi ngược tác giả và reviewer, còn ghi chưa có PR | [ĐIỀN] | Đối chiếu bài viết với lịch sử PR thật |
 
 ### B4. Biomedical Reproducibility Checklist
 
