@@ -20,8 +20,14 @@ for di,dev in enumerate(devs):
             for c in range(8):
                 f.write(f"{t:.3f}\t{t+2:.3f}\t{random.randint(0,1)}\t{random.randint(0,1)}\n"); t+=2.1
         split.append(f"{stem}\t{'train' if k<3 else 'test'}")
-# patient 101 also in test (overlap)
-split.append("101_1b1_Al_sc_AKGC417L\ttest")
-split=list(dict.fromkeys(split))
+# Mô phỏng chồng lấn đã biết của official split: bệnh nhân 156 có một bản ghi ở train và một ở test
+for stem, part in (("156_2b1_Pr_sc_Meditron", "train"), ("156_3b1_Al_sc_Meditron", "test")):
+    y=np.random.randn(4000*18).astype("float32")*0.05
+    sf.write(f"{d}/{stem}.wav",y,4000)
+    with open(f"{d}/{stem}.txt","w") as f:
+        for c in range(8):
+            f.write(f"{c*2.1:.3f}\t{c*2.1+2:.3f}\t{random.randint(0,1)}\t{random.randint(0,1)}\n")
+    split.append(f"{stem}\t{part}")
+diag.append("156\tCOPD")
 open(f"{OUT}/ICBHI_challenge_train_test.txt","w").write("\n".join(split)+"\n")
 open(f"{OUT}/ICBHI_Challenge_diagnosis.txt","w").write("\n".join(diag)+"\n")

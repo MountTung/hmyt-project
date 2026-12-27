@@ -219,6 +219,17 @@ def get_features(df, audio_dir, args):
 # ---------------------------------------------------------------------------
 # 3. GIAO THỨC
 # ---------------------------------------------------------------------------
+# Official 60/40 split của ICBHI để hai bệnh nhân này ở cả train và test. Chỉ riêng protocol
+# "official" được phép; mọi cặp tập khác phải rời nhau hoàn toàn theo mã bệnh nhân.
+KNOWN_OFFICIAL_OVERLAP = frozenset({"156", "218"})
+
+
+def assert_patient_disjoint(train_pat, test_pat, what, allowed=frozenset()):
+    """Dừng chương trình nếu có bệnh nhân nằm ở cả hai tập (ngoài danh sách đã khai báo)."""
+    train_ids, test_ids = set(train_pat) - set(allowed), set(test_pat)
+    assert train_ids.isdisjoint(test_ids), f"DATA LEAKAGE ({what}): {sorted(train_ids & test_ids)} ở cả hai tập"
+
+
 def make_folds(df, protocol):
     """Trả về list (tên fold, chỉ số train, chỉ số test, số chu kỳ bị loại khỏi train)."""
     if protocol == "official":
@@ -227,6 +238,8 @@ def make_folds(df, protocol):
             return []
         tr = np.where(df.split == "train")[0]
         te = np.where(df.split == "test")[0]
+        assert_patient_disjoint(df.patient_id.iloc[tr], df.patient_id.iloc[te], "official train/test",
+                                allowed=KNOWN_OFFICIAL_OVERLAP)
         print(f"[official] train={len(tr)} chu kỳ, test={len(te)} chu kỳ, bỏ qua {int(df.split.isna().sum())} chu kỳ chưa có nhãn split")
         return [("official", tr, te, 0)]
     folds = []
@@ -236,6 +249,7 @@ def make_folds(df, protocol):
         other = df.device != dev
         overlap = other & df.patient_id.isin(test_pat)
         tr = np.where(other & ~overlap)[0]
+        assert_patient_disjoint(df.patient_id.iloc[tr], df.patient_id.iloc[te], f"lodo_{dev} train/test")
         folds.append((f"lodo_{dev}", tr, te, int(overlap.sum())))
     return folds
 
@@ -415,6 +429,7 @@ def fit_predict_dl(kind, Xtr, ytr, ptr, Xte, seed, args):
 
     # validation: chia theo bệnh nhân, chỉ từ các thiết bị dùng để train
     tr_i, va_i = next(GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=seed).split(Xtr, ytr, groups=ptr))
+    assert_patient_disjoint(ptr[tr_i], ptr[va_i], f"{kind} train/validation")
     mean, std = Xtr[tr_i].mean(), Xtr[tr_i].std() + 1e-6
 
     def to_t(a):
