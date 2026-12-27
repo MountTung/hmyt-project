@@ -561,6 +561,8 @@ def main():
 
     tag = (f"norm={args.norm},bp={int(not args.no_bandpass)},copd={int(args.copd_only)},"
            f"spec={int(not args.no_specaugment)}")
+    if args.dur != 5.0:
+        tag += f",dur={args.dur}"
     res_path = os.path.join(args.out, "results.csv")
     done = set()
     if os.path.exists(res_path):
