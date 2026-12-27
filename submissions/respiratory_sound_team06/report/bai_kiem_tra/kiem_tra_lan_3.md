@@ -4,7 +4,7 @@
 - Thành viên (MSSV) và vai trò: 20233986 (y văn, research gap, báo cáo); 20233952 (huấn luyện mô hình)
 - SHA nộp KT2: 286139f28292bbbd1f0d8a33b92f9ce8d7423d41 **[NHÓM ĐIỀN: xác nhận đúng bản đã nộp, xem README.md của thư mục]** · Link KT1 trên Drive: **[NHÓM ĐIỀN]**
 
-Thư mục nộp: `submissions/respiratory_sound_team06/`. Đường dẫn file:dòng bên dưới tính từ thư mục này, theo bản mã đã thêm `assert` (commit: **[NHÓM ĐIỀN SHA]**).
+Thư mục nộp: `submissions/respiratory_sound_team06/`. Đường dẫn file:dòng bên dưới tính từ thư mục này, theo bản mã đã thêm `assert` (commit 6df0d1e).
 
 ## 0. Nối Bài kiểm tra 1 và 2
 
@@ -14,7 +14,7 @@ Thư mục nộp: `submissions/respiratory_sound_team06/`. Đường dẫn file:
 |---|---|---|---|---|
 | Bài toán (quần thể, X, Y) | KT1 Phần I | Mọi lứa tuổi 0,25–93; X = một chu kỳ thở; Y = 4 lớp; phân loại đa lớp có giám sát; bối cảnh sàng lọc tuyến đầu/telehealth | Giữ X, Y. Chưa đánh giá trong bối cảnh tuyến đầu; chu kỳ vẫn cắt bằng chú thích tay | `src/icbhi_train.py:116` (nhãn), `:186` (đặc trưng) |
 | Metric chính + lý do FP/FN | KT1 Phần I | Sensitivity (FN nguy hiểm hơn FP), kèm ICBHI Score | **Đã đổi** sang ICBHI Score là metric chính (0.2 #1); Se vẫn được báo cáo | KT2 B1; `results/runs_team06_v2/results.csv` cột `se`, `icbhi` |
-| Gap KT1-1: giao thức không so sánh được | KT1 II.2 | Chia theo bệnh nhân | Đạt một phần: LODO rời nhau theo bệnh nhân; official split của ICBHI vẫn chung 2 bệnh nhân | `src/icbhi_train.py:233-253` |
+| Gap KT1-1: giao thức không so sánh được | KT1 II.2 | Chia theo bệnh nhân | Đạt một phần: LODO rời nhau theo bệnh nhân; official split của ICBHI vẫn chung 2 bệnh nhân (đã đo ảnh hưởng, xem A3) | `src/icbhi_train.py:233-253` |
 | Gap KT1-2: lớp thiểu số yếu | KT1 II.2 | Cải thiện/báo cáo Wheeze, Both | Đã báo cáo recall từng lớp; **chưa giải quyết** (CRNN official: Wheeze 34,0; Both 25,2) | `results.csv` cột `rec_*` |
 | Gap G1: đánh giá thiết bị chưa thấy | KT1 gap 3 / KT2 A3 | LODO, gộp Littmann, cặp AKG↔Litt3200, mốc hằng số 50 | LODO và mốc 50: xong. Gộp Littmann, cặp AKG↔Litt3200: **chưa chạy** | `results.csv` (fold `lodo_*`) |
 | Gap G2: so sánh cổ điển, CNN, CRNN cùng giao thức | KT2 A3 | 5 họ mô hình, cùng fold | Xong, seed 0 | 25 dòng tag `spec=1` trong `results.csv` |
@@ -39,13 +39,13 @@ Thư mục nộp: `submissions/respiratory_sound_team06/`. Đường dẫn file:
 | 7 | **Sai:** R6 "giảm 0,88 khi không có metadata". Đúng: 0,88 là mức giảm khi thiếu riêng thông tin **thiết bị**; bỏ toàn bộ metadata còn 63,21 (giảm 0,33) | KT2 A2 | Đối chiếu bài gốc | arXiv:2406.06786, Table 5, Table 6 |
 | 8 | **Sai:** tập train COPD-only "1.389–5.129 chu kỳ". Đúng: 1.389–5.217 | KT2 B2 | Đối chiếu file kết quả | `runs_team06/results.csv` tag `copd=1`, cột `n_train` |
 | 9 | **Làm rõ:** câu "mô hình sâu có AUC cao nhất" đúng ở LODO (CNN 0,665; CRNN 0,671), nhưng ở official split chỉ đúng với CRNN (0,693); CNN 0,630 thấp hơn SVM 0,677 và logreg 0,653 | KT2 B1, A3 | Đối chiếu file kết quả | `runs_team06_v2/results.csv` cột `auc_macro_ovr` |
-| 10 | **Mã trên repo tại KT2 và đến e7d8027 không phải mã đã sinh số liệu:** `icbhi_train.py` 497 dòng, không có `--no_specaugment`, AUC, Brier. Đã đưa bản 582 dòng (SHA-256 `990986ea…1338`) và hai file kết quả lên repo | KT2 B1, C3 | Lỗi quản lý phiên bản (D5) | commit **[NHÓM ĐIỀN]** |
+| 10 | **Mã trên repo tại KT2 và đến e7d8027 không phải mã đã sinh số liệu:** `icbhi_train.py` 497 dòng, không có `--no_specaugment`, AUC, Brier. Đã đưa bản 582 dòng (SHA-256 `990986ea…1338`) và hai file kết quả lên repo | KT2 B1, C3 | Lỗi quản lý phiên bản (D5) | commit cd53a31 |
 | 11 | Số dòng mã ghi ở KT2 C3 không còn đúng: lọc COPD ở dòng 557-560, band-pass và chuẩn hóa ở 201-208 | KT2 C3 | Mã đổi | `src/icbhi_train.py` |
 | 12 | Thêm `assert` rời nhau theo bệnh nhân; official split chỉ được phép chung {156, 218} | KT1 IV | Cam kết chưa làm | `src/icbhi_train.py:222-252, 432` |
 | 13 | Checklist TRIPOD+AI nằm ở `src/tripod_ai_probast_ai.md`, không phải `report/` | KT2 C2 | Sai đường dẫn | cây thư mục |
 | 14 | KT2 còn chỗ chưa điền: query tìm kiếm thêm, kết quả R9, "KIỂM TRA" ở R4, người phụ trách ở B4 | KT2 A1, A2, B4 | Tự phát hiện | KT2 |
-| 15 | Bỏ họ tên đầy đủ khỏi README, báo cáo, phụ lục, bài báo, slide; sửa MSSV ghi nhầm `20233985` → `20233952` trong `Report.docx`. **Lịch sử Git cũ vẫn còn họ tên** | Quy định CONTRIBUTING | Bảo vệ định danh | commit **[NHÓM ĐIỀN]** |
-| 16 | Gỡ PDF bài báo tham khảo (RespireNet) khỏi repo; vẫn còn trong lịch sử | Quy định bản quyền | Không được commit PDF tham khảo | commit **[NHÓM ĐIỀN]** |
+| 15 | Bỏ họ tên đầy đủ khỏi README, báo cáo, phụ lục, bài báo, slide; sửa MSSV ghi nhầm `20233985` → `20233952` trong `Report.docx`. **Lịch sử Git cũ vẫn còn họ tên** | Quy định CONTRIBUTING | Bảo vệ định danh | commit d188a04 |
+| 16 | Gỡ PDF bài báo tham khảo (RespireNet) khỏi repo; vẫn còn trong lịch sử | Quy định bản quyền | Không được commit PDF tham khảo | commit eff598f |
 
 ## A. Pipeline end-to-end và tái lập
 
@@ -75,7 +75,7 @@ flowchart LR
 | Nạp + tiền xử lý + đặc trưng | `src/icbhi_train.py:90-219` | dữ liệu thô | cache `feat_*.npz` (`b3fe47cc…1760`) | gd5 → gd6 | 20233952 |
 | Huấn luyện + đánh giá | `src/icbhi_train.py:222-477` | cache | `results/runs_team06_v2/results.csv` (`742600de…3396`) | gd5 → gd6 | 20233952 |
 | Ablation | `src/run_ablation.sh` | cache | `results/runs_team06/results.csv` (`fce1c201…6ebe`) | gd6 | 20233952 |
-| Official bỏ 156/218 | `src/run_official_disjoint.py` | cache | **chưa chạy trên dữ liệu thật** | gd6 | **[NHÓM ĐIỀN]** |
+| Official bỏ 156/218 | `src/run_official_disjoint.py` | cache | 5 dòng `official_disjoint` trong `results/runs_repro/results.csv` | gd6 | 20233986 |
 | Hình và bài báo | `src/make_figures.py`, `report/paper.pdf` | `results.csv` | hình, bài báo | gd7 | 20233986 |
 
 ### A2. Điểm kiểm soát
@@ -99,19 +99,33 @@ flowchart LR
 ### A3. Tái lập từ clone sạch
 
 - Lệnh tái lập: `bash src/run_all.sh <DATA_DIR> runs_repro`
-- Môi trường: Python 3.13; `requirements.txt` khóa phiên bản; seed 0. Lần chạy báo cáo: Google Colab, loại GPU và phiên bản torch **không được ghi lại**.
-- Thời gian: cột `secs` của `runs_team06_v2/results.csv` cộng lại 618 s cho 35 lượt huấn luyện + dự đoán (không gồm tải dữ liệu, trích đặc trưng).
+- Môi trường: Python 3.13; `requirements.txt` khóa phiên bản; seed 0. Lần chạy báo cáo: Google Colab, loại GPU và phiên bản torch **không được ghi lại**. Lần chạy lại 27/12/2026: Colab, Tesla T4, Python 3.13.18, torch 2.15.0+cu132, CUDA 13.2.
+- Thời gian: cột `secs` của `runs_team06_v2/results.csv` cộng lại 618 s cho 35 lượt huấn luyện + dự đoán (không gồm tải dữ liệu, trích đặc trưng). Lần chạy lại: 630 s cho 40 dòng.
 - Kiểm tra đã làm (25/12/2026): clone sạch tại e7d8027 + bản sửa, **dữ liệu giả** (`src/make_synthetic_data.py`), Linux CPU 2 lõi, torch 2.15.0: `run_all.sh` chạy hết, khoảng 137 s. Chỉ chứng minh mã chạy được, **không tái lập số liệu**.
 - Mã cũ trên repo dừng với lỗi `unrecognized arguments: --no_specaugment` khi chạy lệnh trong README cũ.
 
 | Chỉ số (ICBHI Score, %) | KT2 B1 | Bài báo hiện tại | Chạy lại (ngày, SHA) | Chênh lệch và lý do |
 |---|---|---|---|---|
-| Official: LR / SVM / RF | 41,35 / 47,28 / 49,82 | như KT2 | **[NHÓM ĐIỀN]** | Chưa chạy lại trên dữ liệu thật |
-| Official: CNN / CRNN | 41,14 / 46,63 | như KT2 | **[NHÓM ĐIỀN]** | GPU không tất định, từng lệch tới ~6 điểm (KT2 B1) |
-| LODO TB: LR / SVM / RF | 36,6 / 46,4 / 50,4 | như KT2 | **[NHÓM ĐIỀN]** | |
-| LODO TB: CNN / CRNN | 47,1 / 47,7 | như KT2 | **[NHÓM ĐIỀN]** | |
+| Official: LR / SVM / RF | 41,35 / 47,28 / 49,82 | như KT2 | 41,69 / 47,28 / 49,82 (27/12, 6df0d1e) | LR lệch +0,34; SVM, RF trùng |
+| Official: CNN / CRNN | 41,14 / 46,63 | như KT2 | 45,32 / 46,49 (27/12, 6df0d1e) | CNN +4,18; CRNN −0,14. Huấn luyện GPU không tất định |
+| LODO TB: LR / SVM / RF | 36,6 / 46,4 / 50,4 | như KT2 | 36,5 / 46,4 / 50,4 (27/12, 6df0d1e) | Tái lập được |
+| LODO TB: CNN / CRNN | 47,1 / 47,7 | như KT2 | 41,6 / 46,7 (27/12, 6df0d1e) | CNN −5,5; từng fold lệch tới 15,7 |
 
 Đối chiếu (không phải chạy lại): 25/25 dòng bảng KT2 B1 khớp `runs_team06_v2/results.csv` (ICBHI, CI, Se, Sp, macro-F1).
+
+**Chạy lại ngày 27/12/2026** (`bash src/run_all.sh`, seed 0, `results/runs_repro/results.csv`, SHA-256 `90dd75be1c93f40f4b9dbcfb98a6c80a3deb0fbb884c017cd8963ddb0527521c`). Mô hình cổ điển tái lập được (lệch ≤0,34 điểm). Mô hình sâu **không ổn định**: CNN lệch tới 15,7 điểm ở một fold, CRNN tới 3,1 (khi bật SpecAugment) và 10,1 (khi tắt).
+
+**Ảnh hưởng của hai bệnh nhân chung 156, 218** (bỏ 117 chu kỳ khỏi train, so trong cùng lần chạy):
+
+| Mô hình | Official | Official đã bỏ 156/218 (95% CI) | Chênh |
+|---|---|---|---|
+| LR | 41,69 | 41,66 (35,58–47,21) | −0,03 |
+| SVM | 47,28 | 47,81 (43,66–52,57) | +0,53 |
+| RF | 49,82 | 50,01 (47,19–53,57) | +0,20 |
+| CNN | 45,32 | 41,63 (34,71–46,74) | −3,69 |
+| CRNN | 46,49 | 45,84 (41,05–50,20) | −0,65 |
+
+Mô hình cổ điển thay đổi dưới 1 điểm. Mức giảm của CNN nhỏ hơn độ dao động giữa các lần chạy nên không kết luận được. Không thấy bằng chứng hai bệnh nhân này làm điểm official cao giả.
 
 ## B. Review
 
@@ -140,22 +154,22 @@ flowchart LR
 
 | Mã check | Mức tại e7d8027 | file:dòng | Lỗi thật / dương tính giả | Hành động | Người xử lý | Review lại |
 |---|---|---|---|---|---|---|
-| S.MANIFEST | ❌ | `submission.json:5` | Thật: thừa dấu `"` | Sửa; SHA **[ĐIỀN]**. Còn ⚠️ vì đề tài tự đề xuất, cần GV duyệt | 20233986 | ⚠️ |
-| S.MEMBERS | ❌ | `submission.json` | Thật (hệ quả lỗi trên) | SHA **[ĐIỀN]** | 20233986 | ✅ |
+| S.MANIFEST | ❌ | `submission.json:5` | Thật: thừa dấu `"` | Sửa; SHA cd53a31. Còn ⚠️ vì đề tài tự đề xuất, cần GV duyệt | 20233986 | ⚠️ |
+| S.MEMBERS | ❌ | `submission.json` | Thật (hệ quả lỗi trên) | SHA cd53a31 | 20233986 | ✅ |
 | M1.GIT | 👤→⚠️ | --- | Thật: chỉ có gd5 | Tạo gd6, gd7; gd1–gd4 không dựng lại giả lịch sử | cả hai | ⚠️ |
-| M1.PROBLEM | ⚠️ | `report/bai_kiem_tra/kiem_tra_lan_1.pdf` | Thật với repo: phân tích FP/FN chỉ có ở KT1, chưa nộp lên repo | Thêm KT1; SHA **[ĐIỀN]** | 20233986 | ✅ |
-| M2.SPLIT_ASSERT | ⚠️ | `src/icbhi_train.py:227-230` | Thật | Thêm `assert`; SHA **[ĐIỀN]** | 20233952 | ✅ |
+| M1.PROBLEM | ⚠️ | `report/bai_kiem_tra/kiem_tra_lan_1.pdf` | Thật với repo: phân tích FP/FN chỉ có ở KT1, chưa nộp lên repo | Thêm KT1; SHA 0be297f | 20233986 | ✅ |
+| M2.SPLIT_ASSERT | ⚠️ | `src/icbhi_train.py:227-230` | Thật | Thêm `assert`; SHA 6df0d1e | 20233952 | ✅ |
 | M2.PREPROCESS | ⚠️ | bản cũ `src/icbhi_train.py:142, 191` | Dương tính giả: công cụ xếp đề tài là "tabular" nên không tính band-pass dành cho tín hiệu | Không cần sửa; đã có band-pass | 20233952 | ✅ (đổi sau khi đồng bộ mã) |
-| M3.ABLATION | ⚠️ | `src/run_ablation.sh` | Thật: chưa commit mã/kết quả ablation | SHA **[ĐIỀN]** | 20233952 | ✅ |
+| M3.ABLATION | ⚠️ | `src/run_ablation.sh` | Thật: chưa commit mã/kết quả ablation | SHA cd53a31 | 20233952 | ✅ |
 | M3.REGULARIZATION | ⚠️ | `src/icbhi_train.py:466-485` | Thật: không lưu đường loss/val | Ghi loss, val macro-F1 mỗi epoch và vẽ đường học; trước Final | 20233952 | ⚠️ |
 | M3.TRACKING | ❌ | --- | Thật. `results.csv` chỉ lưu kết quả cuối, không lưu quá trình huấn luyện | Thêm TensorBoard/CSV theo epoch; trước Final | 20233952 | ❌ |
 | M4.METRICS | ⚠️ | `src/icbhi_train.py:315` | Thật: thiếu PR-AUC. Công cụ coi là nhị phân, thực tế 4 lớp | Thêm `average_precision_score` macro và chạy lại | 20233952 | ✅ giả (xem B1), thực tế vẫn thiếu |
 | M4.XAI | ❌ | --- | Thật | Permutation importance/SHAP cho RF, Grad-CAM cho CNN; ≥3 TP, ≥2 FP/FN | **[ĐIỀN]** | ❌ |
 | M4.CALIBRATION | ⚠️ | `src/icbhi_train.py:298` | Thật với mã cũ (không tính calibration). Còn thiếu **đường** calibration dù công cụ đã đạt | Đồng bộ mã; vẽ đường calibration | 20233952 | ✅ |
 | F.PAPER_STRUCTURE | ⚠️ | `report/paper.pdf` | Dương tính giả: bài có "III. Results and Discussion", "V. Conclusion", "References"; công cụ không đọc được tiêu đề trong PDF hai cột | Không sửa | 20233986 | ⚠️ |
-| F.AI_DISCLOSURE | ❌ | `docs/ai_disclosure_log.md` | Thật | Thêm mục khai báo trong bài báo và nhật ký; SHA **[ĐIỀN]** | 20233986 | ✅ |
-| F.CREDIT | ⚠️ | `README.md` (Contributions) | Thật | Thêm bảng CRediT; SHA **[ĐIỀN]** | 20233986 | ✅ |
-| F.SLIDES | ❌ | `slides/` | Thật: thư mục trống | Thêm slide đã bỏ họ tên; SHA **[ĐIỀN]** | 20233986 | ✅ |
+| F.AI_DISCLOSURE | ❌ | `docs/ai_disclosure_log.md` | Thật | Thêm mục khai báo trong bài báo và nhật ký; SHA d188a04 | 20233986 | ✅ |
+| F.CREDIT | ⚠️ | `README.md` (Contributions) | Thật | Thêm bảng CRediT; SHA d188a04 | 20233986 | ✅ |
+| F.SLIDES | ❌ | `slides/` | Thật: thư mục trống | Thêm slide đã bỏ họ tên; SHA d188a04 | 20233986 | ✅ |
 | I.CITATION_INTEGRITY | ⚠️ | `report/` | Chưa kết luận được: môi trường chạy chặn api.crossref.org | **[NHÓM ĐIỀN: chạy lại `--online` trên máy nhóm]**; thêm `references.bib` | 20233986 | ⚠️ |
 | I.RESULT_TRACE | ⚠️ | `results/` | Thật: không commit file kết quả | Commit 2 `results.csv` (309/363 số trong bảng khớp tự động) | 20233952 | ✅ |
 
@@ -166,26 +180,26 @@ Hai PR, người review (20233952) khác tác giả (20233986). PR #1 được r
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
 |---|---|---|---|---|---|
 | [#1](https://github.com/MountTung/hmyt-project/pull/1) gd6 → gd5 | 20233986 | 20233952 | Tag kết quả thiếu `--dur` nên có thể bỏ qua nhầm lượt 3,5 s | d7f531f | Mọi tham số làm đổi kết quả phải nằm trong tag |
-| [#2](https://github.com/MountTung/hmyt-project/pull/2) gd7 → gd6 | 20233986 | 20233952 | Bảng B3 ghi ngược tác giả và reviewer, còn ghi chưa có PR | [ĐIỀN] | Đối chiếu bài viết với lịch sử PR thật |
+| [#2](https://github.com/MountTung/hmyt-project/pull/2) gd7 → gd6 | 20233986 | 20233952 | Bảng B3 ghi ngược tác giả và reviewer, còn ghi chưa có PR | 3b8a932 | Đối chiếu bài viết với lịch sử PR thật |
 
 ### B4. Biomedical Reproducibility Checklist
 
 | Mục | Đạt / Chưa | Bằng chứng | Kế hoạch nếu Chưa |
 |---|---|---|---|
 | Dữ liệu được phép dùng; nguồn, phiên bản, link; không định danh | **Chưa** | Nguồn, phiên bản, ID số: README. Giấy phép: Kaggle API trả `unknown` | Đọc điều khoản trên trang challenge, hỏi GV |
-| Chia theo bệnh nhân + assert | Đạt (trừ official split: chung 156, 218) | `src/icbhi_train.py:227-253, 432` | Chạy `official_disjoint` trên dữ liệu thật |
+| Chia theo bệnh nhân + assert | Đạt (official split chung 156, 218; đã đo ảnh hưởng) | `src/icbhi_train.py:227-253, 432`; A3 | |
 | Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train | Đạt | `:349, :433` | |
 | Cố định random seed | Đạt (GPU không tất định) | `:426-427, :431` | 3 seed |
-| requirements.txt cố định phiên bản; README có lệnh tái lập | Đạt một phần | `requirements.txt`, `src/run_all.sh`. Phiên bản torch trên Colab không ghi lại | Chạy `src/print_versions.py` trên Colab |
+| requirements.txt cố định phiên bản; README có lệnh tái lập | Đạt | `requirements.txt`, `src/run_all.sh`; chạy lại 27/12 trên Colab, torch 2.15.0+cu132 | |
 | Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI | **Chưa** | Có Se, Sp, F1, AUC; CI chỉ cho ICBHI Score | Thêm PR-AUC, CI cho Se/AUC |
 | XAI + phân tích lỗi | **Chưa** (XAI) | Phân tích lỗi: recall từng lớp (`results.csv`) | XAI trước Final |
-| Số liệu truy vết được tới output | Đạt một phần | 2 `results.csv`; thiếu kết quả 3,5 s | Chạy lại `--dur 3.5` (thư mục riêng) |
+| Số liệu truy vết được tới output | Đạt một phần | 3 `results.csv`; thiếu kết quả 3,5 s | Commit kết quả `runs_repro_dur35` |
 | Trích dẫn có trong .bib, DOI đã xác minh | **Chưa** | Không có `.bib` | Xuất từ Mendeley |
 | AI Disclosure + docs/ai_disclosure_log.md | Đạt | `report/paper.pdf`, `docs/ai_disclosure_log.md` | |
 
 ### B5. Review lại y văn
 
-- Bài thêm / bỏ giữa KT1 và KT2: **[NHÓM ĐIỀN]**. File KT1 đang có (`kiem_tra_lan_1.pdf`) nêu quy tắc ma trận nhưng **không có ma trận bài báo**, nên không so được. KT2 A2 có 11 mục (R1–R11); theo cách trích dẫn trong KT2 chỉ R1 và R9 là tạp chí (chưa kiểm hạng Q), R11 là bộ dữ liệu, còn lại là arXiv/hội nghị.
+- Bài thêm / bỏ giữa KT1 và KT2: Không áp dụng --- bản KT1 đã nộp (`kiem_tra_lan_1.pdf`) chỉ nêu thông tin và quy tắc ma trận, không liệt kê bài báo nào để so. KT2 A2 có 11 mục (R1–R11); theo cách trích dẫn trong KT2 chỉ R1 và R9 là tạp chí (chưa kiểm hạng Q), R11 là bộ dữ liệu, còn lại là arXiv/hội nghị.
 - Cách chọn ngẫu nhiên: danh sách 10 số (mỗi mục R1–R8, R10, R11 một số), Python `random.seed(176060); random.sample(pool, 3)` → R8, R3, R6.
 - Việc đối chiếu do Claude thực hiện trên bản arXiv ngày 25/12/2026; **[NHÓM ĐIỀN: mở PDF xác nhận lại]**.
 
@@ -218,24 +232,24 @@ KT2 B4 chỉ ghi mốc (M2, M3, M4, Final), không ghi ngày dự kiến. Cột 
 | EDA | **[ĐIỀN]** | M2 | "done" | 12/12 | f8921a0 | **[ĐIỀN]** |
 | Baseline cổ điển + official | 20233952 | M2 | "done" | số liệu 12/12 | 286139f | Colab mất `/content`, phải chạy lại (KT2 B1) |
 | CNN/CRNN + LODO + official | 20233952 | M3 (tuần 10) | "done" | số liệu 12/12 | 286139f | **[ĐIỀN: so với ngày tuần 10 của lớp]** |
-| Ablation | 20233952 | M3 | "done" | số liệu 12/12; mã lên repo: bài này | 286139f, **[ĐIỀN]** | Lỗi bỏ qua lượt chạy khi đổi `--dur`; chạy lại |
+| Ablation | 20233952 | M3 | "done" | số liệu 12/12; mã lên repo: bài này | 286139f, cd53a31 | Lỗi bỏ qua lượt chạy khi đổi `--dur`; chạy lại |
 | AUC, Brier, slope, ablation SpecAugment | 20233952 | M4 (tuần 12) | "done" | số liệu 12/12 | 286139f | Đường calibration, nhiều seed: chưa |
 | Báo cáo cuối + datasheet + checklist | **[ĐIỀN]** | Final (tuần 15) | "ĐIỀN" | phụ lục 15/12; chưa xong toàn bộ | c3ed870 | **[ĐIỀN]** |
 | (Phát sinh) Bài báo IEEE | 20233986 | Final | --- | 12/12; bản bổ sung: bài này | 899b3b3 | |
-| (Phát sinh) Đồng bộ mã, `assert`, bỏ họ tên | cả hai | --- | --- | **[ĐIỀN]** | **[ĐIỀN]** | Phát hiện 25/12 |
+| (Phát sinh) Đồng bộ mã, `assert`, bỏ họ tên | cả hai | --- | --- | 27/12 | cd53a31, 6df0d1e, d188a04; PR #1, #2 | Phát hiện 25/12 |
 | (Phát sinh) XAI, tracking, PR-AUC | **[ĐIỀN]** | M4 | --- | chưa | --- | Quá mốc M4 |
 
 ### C2. Kỷ luật Git
 
 | Nhánh | Có? | SHA cuối |
 |---|---|---|
-| gd1-proposal | Không | --- |
+| gd1-proposal | Không (nhóm bắt đầu làm trên GitHub từ KT2) | --- |
 | gd2-dataset-eda | Không | --- |
 | gd3-preprocessing | Không | --- |
 | gd4-baseline-model | Không | --- |
 | gd5-proposed-model | Có | e7d8027c798d4c7602fbb8623d35241ad30e10f0 |
-| gd6-evaluation-xai | **[ĐIỀN]** (chưa có ngày 25/12) | **[ĐIỀN]** |
-| gd7-ieee-paper | **[ĐIỀN]** (chưa có ngày 25/12) | **[ĐIỀN]** |
+| gd6-evaluation-xai | Có (tạo 27/12) | SHA nộp ghi trong comment xác nhận |
+| gd7-ieee-paper | Có (tạo 27/12) | 47afacc |
 
 - Issue báo cáo tuần: **[NHÓM ĐIỀN] / [ĐIỀN]** tuần (chưa kiểm tra được).
 - Commit đúng quy ước: **0/38 (0%)** commit của thư mục nhóm tại e7d8027. Lệnh: `git log e7d8027 --format=%s -- submissions/respiratory_sound_team06 | grep -cE '^(feat|fix|docs|refactor|test|chore|build|ci|style|perf)(\([^)]*\))?!?: '` (0) và `... | wc -l` (38). Phần lớn là "Add files via upload" từ web.
@@ -245,7 +259,7 @@ KT2 B4 chỉ ghi mốc (M2, M3, M4, Final), không ghi ngày dự kiến. Cột 
 
 | Vai trò CRediT (khung lớp) | MSSV | Sản phẩm chính | Bằng chứng | Khác KT1? |
 |---|---|---|---|---|
-| Project Lead & ML Architect | **[ĐIỀN]** | Chọn mô hình, giao thức | | KT1 đang có không có bảng đóng góp |
+| Project Lead & ML Architect | **[ĐIỀN]** | Chọn mô hình, giao thức | | KT1 không có bảng đóng góp |
 | Data & Preprocess Specialist | **[ĐIỀN]** | EDA, tiền xử lý | `src/icbhi_deep_eda.py` | |
 | Evaluation & XAI Specialist | **[ĐIỀN]** | Metric, ablation, XAI (chưa có) | `results/` | |
 | Documentation & MLOps Engineer | 20233986 (đề xuất) | Báo cáo, y văn, README | KT2 header | |
@@ -269,7 +283,7 @@ Vai trò đã khai ở KT2: 20233986 --- y văn, gap, báo cáo; 20233952 --- hu
 | 12/12 | Báo cáo lượt chạy `runs_team06_v2` | lượt đầu `runs_team06` | Là lượt duy nhất có AUC, Brier, calibration | KT2 B1 |
 | 12/12 (KT2) | Loại toàn bộ dữ liệu do một công cụ AI khác bịa ra | giữ lại | Không truy được về output thật | KT2 D |
 
-- Rủi ro còn lại đến Final: chưa có XAI và tracking; 1 seed; giấy phép dữ liệu chưa rõ; chưa có lịch sử review; một tài khoản commit; họ tên còn trong lịch sử Git.
+- Rủi ro còn lại đến Final: chưa có XAI và tracking; 1 seed; giấy phép dữ liệu chưa rõ; review mới bắt đầu từ 27/12 (PR #1 review sau khi merge); mã và tài liệu vẫn do một tài khoản commit; họ tên còn trong lịch sử Git.
 
 ## D. Quản lý dữ liệu nghiên cứu
 
@@ -281,7 +295,7 @@ Vai trò đã khai ở KT2: 20233986 --- y văn, gap, báo cáo; 20233952 --- hu
 | 2. Thu thập | Không thu mới; tải Kaggle v2 ngày 11/10/2026 + split chính thức | KT2 C1, checksum | Giấy phép chưa rõ |
 | 3. Xử lý và làm sạch | Đọc chú thích, band-pass, cắt chu kỳ; bỏ recording thiếu wav | `src/icbhi_train.py:90-219` | Chưa lưu log số mẫu bị bỏ |
 | 4. Chuẩn hóa | Quy ước tên file ICBHI, nhãn 4 lớp, sr 4 kHz | `:116, :533` | Không dùng chuẩn y tế liên thông |
-| 5. Phân tích và tái lập | 5 mô hình, CI, `run_all.sh` | `results/` | 1 seed; chưa chạy lại độc lập |
+| 5. Phân tích và tái lập | 5 mô hình, CI, `run_all.sh` | `results/` | 1 seed; đã chạy lại 27/12, mô hình sâu dao động lớn |
 | 6. FAIR và chia sẻ | Mã, kết quả tổng hợp công khai trên GitHub | fork | Chưa có DOI, LICENSE, release |
 | 7. Lưu trữ và hủy an toàn | Chưa có chính sách trước bài này | D2.4 | Cache từng mất khi đổi Colab runtime |
 | Lớp ngang: quản trị | Nhóm 2 người, chưa có quy trình duyệt | --- | PR + review |
@@ -299,7 +313,7 @@ Vai trò đã khai ở KT2: 20233986 --- y văn, gap, báo cáo; 20233952 --- hu
 | Chú thích chu kỳ, chẩn đoán, split | Thô (metadata) | `.txt` | 6.898 chu kỳ |
 | Đặc trưng | Dẫn xuất | `.npz`: log-Mel 6.898×64×157 (float16), vector 6.898×90 (float32) | khoảng 141 MB (tính từ kích thước mảng, chưa nén) |
 | Trọng số mô hình | Dẫn xuất | Không lưu (`icbhi_train.py` không gọi `torch.save`) | --- |
-| Kết quả | Dẫn xuất | `.csv` tổng hợp theo mô hình/fold | 2 file, khoảng 28 KB |
+| Kết quả | Dẫn xuất | `.csv` tổng hợp theo mô hình/fold | 3 file (2 lượt gốc, 1 lượt chạy lại) |
 
 **2. Công cụ, mã nguồn.** Python 3.13 (kiểm thử), numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0, librosa 1.0.1, soundfile 0.14.0, matplotlib 3.11.2, torch (Colab, phiên bản không ghi). Mã ở `src/`, quản lý bằng Git.
 
@@ -408,7 +422,7 @@ flowchart TD
 |---|---|---|---|---|
 | 1 | Hiệu năng không đạt yêu cầu sàng lọc; calibration kém | Se official ≤51,2, Se trung bình LODO ≤51,0; slope official 0,04–0,52 | Không được khuyến nghị sử dụng lâm sàng | Không sửa hết được; thử backbone tiền huấn luyện |
 | 2 | Thiết bị lẫn với quần thể; official chung 156/218 | AKG, Litt3200 toàn COPD | LODO không quy được cho riêng thiết bị | Đo được ảnh hưởng 156/218 (chạy `official_disjoint`); lẫn chẩn đoán thì không |
-| 3 | Một seed, huấn luyện GPU không ổn định, chọn cấu hình khi đã xem test | Hai lượt cùng cấu hình lệch tới ~6 điểm | Chênh lệch nhỏ giữa mô hình không kết luận được | Có: chạy 3 seed |
+| 3 | Một seed, huấn luyện GPU không ổn định, chọn cấu hình khi đã xem test | CNN lệch tới 15,7 điểm giữa hai lần chạy cùng seed (A3) | Thứ hạng giữa các mô hình sâu và ablation của chúng không kết luận được | Có: chạy 3 seed |
 
 ## F. Khai báo dùng AI
 
