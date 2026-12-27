@@ -160,6 +160,7 @@ flowchart LR
 | I.RESULT_TRACE | ⚠️ | `results/` | Thật: không commit file kết quả | Commit 2 `results.csv` (309/363 số trong bảng khớp tự động) | 20233952 | ✅ |
 
 ### B3. Review nội bộ qua PR
+
 Hai PR, người review (20233952) khác tác giả (20233986). PR #1 được review sau khi merge.
 
 | PR (link) | Tác giả | Reviewer | Nội dung review chính | Commit sửa | Bài học |
