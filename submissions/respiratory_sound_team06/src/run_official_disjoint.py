@@ -28,6 +28,7 @@ def make_folds(df, protocol):
     tr = np.where(is_train & ~overlap)[0]
     print(f"[official_disjoint] bệnh nhân chung train/test: {sorted(set(df.patient_id[overlap]))}; "
           f"bỏ {int(overlap.sum())} chu kỳ khỏi train -> train={len(tr)}, test={len(te)}")
+    it.assert_patient_disjoint(df.patient_id.iloc[tr], df.patient_id.iloc[te], "official_disjoint train/test")
     return [("official_disjoint", tr, te, int(overlap.sum()))]
 
 

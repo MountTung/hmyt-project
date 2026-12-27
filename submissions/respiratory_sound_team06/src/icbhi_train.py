@@ -25,8 +25,20 @@ Cách dùng trên Colab:
   --copd_only          chỉ dùng bệnh nhân COPD (cùng bệnh lý, tách ảnh hưởng thiết bị khỏi ảnh hưởng quần thể)
   --no_bandpass        bỏ band-pass
   --norm peak          chuẩn hoá biên độ đỉnh từng chu kỳ
+  --no_specaugment     tắt SpecAugment khi train cnn/crnn (so sánh ablation augmentation; không ảnh hưởng
+                       logreg/svm/rf vì các mô hình này không dùng SpecAugment)
 
-Chương trình tự bỏ qua các lần chạy đã có trong results.csv, nên nếu Colab bị ngắt thì chạy lại cùng lệnh để tiếp tục.
+MỚI (bản vá này):
+  - Mọi lần chạy giờ đều tính thêm AUC (macro, one-vs-rest), Brier score (nhiều lớp) và calibration
+    slope/intercept (nhị phân bất thường-vs-Normal) -> cột auc_macro_ovr, brier, calib_slope_abnormal,
+    calib_intercept_abnormal trong results.csv. SVM giờ bật probability=True để có predict_proba
+    (CHẠY CHẬM HƠN ĐÁNG KỂ so với bản cũ, do Platt scaling dùng CV nội bộ).
+  - `tag` đã đổi để có thêm "spec=..." -> CÁC DÒNG results.csv CŨ (tag không có "spec=") sẽ KHÔNG được
+    coi là đã chạy nữa; chạy lại script sẽ ghi THÊM dòng mới (không ghi đè dòng cũ). Cache đặc trưng
+    (.npz) không đổi tên nên vẫn được tái sử dụng bình thường, không phải trích đặc trưng lại.
+
+Chương trình tự bỏ qua các lần chạy đã có trong results.csv (theo đúng tag mới), nên nếu Colab bị ngắt
+thì chạy lại cùng lệnh để tiếp tục.
 """
 import argparse
 import glob
@@ -207,6 +219,17 @@ def get_features(df, audio_dir, args):
 # ---------------------------------------------------------------------------
 # 3. GIAO THỨC
 # ---------------------------------------------------------------------------
+# Official 60/40 split của ICBHI để hai bệnh nhân này ở cả train và test. Chỉ riêng protocol
+# "official" được phép; mọi cặp tập khác phải rời nhau hoàn toàn theo mã bệnh nhân.
+KNOWN_OFFICIAL_OVERLAP = frozenset({"156", "218"})
+
+
+def assert_patient_disjoint(train_pat, test_pat, what, allowed=frozenset()):
+    """Dừng chương trình nếu có bệnh nhân nằm ở cả hai tập (ngoài danh sách đã khai báo)."""
+    train_ids, test_ids = set(train_pat) - set(allowed), set(test_pat)
+    assert train_ids.isdisjoint(test_ids), f"DATA LEAKAGE ({what}): {sorted(train_ids & test_ids)} ở cả hai tập"
+
+
 def make_folds(df, protocol):
     """Trả về list (tên fold, chỉ số train, chỉ số test, số chu kỳ bị loại khỏi train)."""
     if protocol == "official":
@@ -215,6 +238,8 @@ def make_folds(df, protocol):
             return []
         tr = np.where(df.split == "train")[0]
         te = np.where(df.split == "test")[0]
+        assert_patient_disjoint(df.patient_id.iloc[tr], df.patient_id.iloc[te], "official train/test",
+                                allowed=KNOWN_OFFICIAL_OVERLAP)
         print(f"[official] train={len(tr)} chu kỳ, test={len(te)} chu kỳ, bỏ qua {int(df.split.isna().sum())} chu kỳ chưa có nhãn split")
         return [("official", tr, te, 0)]
     folds = []
@@ -224,6 +249,7 @@ def make_folds(df, protocol):
         other = df.device != dev
         overlap = other & df.patient_id.isin(test_pat)
         tr = np.where(other & ~overlap)[0]
+        assert_patient_disjoint(df.patient_id.iloc[tr], df.patient_id.iloc[te], f"lodo_{dev} train/test")
         folds.append((f"lodo_{dev}", tr, te, int(overlap.sum())))
     return folds
 
@@ -253,15 +279,63 @@ def bootstrap_ci(y, p, pat, n_boot=200, seed=0):
     return (np.percentile(vals, 2.5), np.percentile(vals, 97.5)) if vals else (np.nan, np.nan)
 
 
-def evaluate(y, p, pat):
-    from sklearn.metrics import f1_score, recall_score
+def expand_proba(proba, classes_present, n_classes=4):
+    """Đưa predict_proba về đúng n_classes cột (0..n_classes-1); lớp vắng mặt trong tập train
+    (hiếm, có thể xảy ra với --copd_only hoặc fold nhỏ) được gán xác suất 0 ở cột đó."""
+    full = np.zeros((proba.shape[0], n_classes), dtype=np.float64)
+    full[:, np.asarray(classes_present, dtype=int)] = proba
+    return full
+
+
+def multiclass_brier(y, proba):
+    """Brier score nhiều lớp = trung bình (theo mẫu) của tổng bình phương sai số giữa xác suất dự
+    đoán và vector one-hot thật. 0 = hoàn hảo; càng nhỏ càng tốt (tối đa có thể = 2)."""
+    onehot = np.zeros_like(proba)
+    onehot[np.arange(len(y)), y] = 1.0
+    return float(np.mean(np.sum((proba - onehot) ** 2, axis=1)))
+
+
+def calibration_slope_abnormal(y, proba):
+    """Calibration slope cho bài toán nhị phân 'bất thường vs Normal' (lớp 0 = Normal), cùng cách
+    làm với slide '88-feature' (so sánh được): hồi quy logistic 1 biến y_bin ~ logit(P(bất thường)).
+    Slope = 1 là hiệu chỉnh hoàn hảo; < 1 nghĩa là mô hình quá tự tin, > 1 là chưa đủ tự tin."""
+    from sklearn.linear_model import LogisticRegression
+    y_bin = (y != 0).astype(int)
+    if len(np.unique(y_bin)) < 2:
+        return np.nan, np.nan
+    p_abn = np.clip(1.0 - proba[:, 0], 1e-6, 1 - 1e-6)
+    logit = np.log(p_abn / (1 - p_abn)).reshape(-1, 1)
+    try:
+        clf = LogisticRegression().fit(logit, y_bin)
+        return float(clf.coef_[0, 0]), float(clf.intercept_[0])
+    except Exception:
+        return np.nan, np.nan
+
+
+def evaluate(y, p, pat, proba=None):
+    from sklearn.metrics import f1_score, recall_score, roc_auc_score
     se, sp, score = icbhi_metrics(y, p)
     lo, hi = bootstrap_ci(y, p, pat)
     rec = recall_score(y, p, labels=[0, 1, 2, 3], average=None, zero_division=0)
-    return {"se": se, "sp": sp, "icbhi": score, "ci_lo": lo, "ci_hi": hi,
-            "macro_f1": f1_score(y, p, labels=[0, 1, 2, 3], average="macro", zero_division=0),
-            "acc": float((y == p).mean()),
-            **{f"rec_{c}": r for c, r in zip(CLASSES, rec)}}
+    out = {"se": se, "sp": sp, "icbhi": score, "ci_lo": lo, "ci_hi": hi,
+           "macro_f1": f1_score(y, p, labels=[0, 1, 2, 3], average="macro", zero_division=0),
+           "acc": float((y == p).mean()),
+           **{f"rec_{c}": r for c, r in zip(CLASSES, rec)}}
+    if proba is not None:
+        try:
+            out["auc_macro_ovr"] = roc_auc_score(y, proba, labels=[0, 1, 2, 3], multi_class="ovr", average="macro")
+        except Exception:
+            out["auc_macro_ovr"] = np.nan
+        out["brier"] = multiclass_brier(y, proba)
+        slope, intercept = calibration_slope_abnormal(y, proba)
+        out["calib_slope_abnormal"] = slope
+        out["calib_intercept_abnormal"] = intercept
+    else:
+        out["auc_macro_ovr"] = np.nan
+        out["brier"] = np.nan
+        out["calib_slope_abnormal"] = np.nan
+        out["calib_intercept_abnormal"] = np.nan
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -277,12 +351,16 @@ def fit_predict_sklearn(name, Xtr, ytr, Xte, seed):
     if name == "logreg":
         clf = LogisticRegression(max_iter=3000, class_weight="balanced")
     elif name == "svm":
-        clf = SVC(C=1.0, kernel="rbf", class_weight="balanced", random_state=seed)
+        # probability=True bật Platt scaling (5-fold CV nội bộ) để có predict_proba cho AUC/Brier/
+        # calibration -> CHẠY CHẬM HƠN ĐÁNG KỂ so với bản trước (có thể gấp vài lần).
+        clf = SVC(C=1.0, kernel="rbf", class_weight="balanced", random_state=seed, probability=True)
     else:
         clf = RandomForestClassifier(n_estimators=300, class_weight="balanced_subsample",
                                      n_jobs=-1, random_state=seed)
     clf.fit(Xtr, ytr)
-    return clf.predict(Xte)
+    pred = clf.predict(Xte)
+    proba = expand_proba(clf.predict_proba(Xte), clf.classes_)
+    return pred, proba
 
 
 # ---------------------------------------------------------------------------
@@ -351,6 +429,7 @@ def fit_predict_dl(kind, Xtr, ytr, ptr, Xte, seed, args):
 
     # validation: chia theo bệnh nhân, chỉ từ các thiết bị dùng để train
     tr_i, va_i = next(GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=seed).split(Xtr, ytr, groups=ptr))
+    assert_patient_disjoint(ptr[tr_i], ptr[va_i], f"{kind} train/validation")
     mean, std = Xtr[tr_i].mean(), Xtr[tr_i].std() + 1e-6
 
     def to_t(a):
@@ -373,13 +452,25 @@ def fit_predict_dl(kind, Xtr, ytr, ptr, Xte, seed, args):
                 out.append(net(X[i:i + 256].to(dev)).argmax(1).cpu())
         return torch.cat(out).numpy()
 
+    def predict_proba(X):
+        net.eval()
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(X), 256):
+                logits = net(X[i:i + 256].to(dev))
+                out.append(torch.softmax(logits, dim=1).cpu())
+        return torch.cat(out).numpy()
+
     best, best_state, bad = -1.0, None, 0
     for ep in range(args.epochs):
         net.train()
         perm = torch.randperm(len(Xt))
         for i in range(0, len(perm), args.bs):
             idx = perm[i:i + args.bs]
-            xb, yb = spec_augment(Xt[idx]).to(dev), yt[idx].to(dev)
+            xb = Xt[idx]
+            if not args.no_specaugment:
+                xb = spec_augment(xb)
+            xb, yb = xb.to(dev), yt[idx].to(dev)
             opt.zero_grad()
             loss_fn(net(xb), yb).backward()
             opt.step()
@@ -392,7 +483,7 @@ def fit_predict_dl(kind, Xtr, ytr, ptr, Xte, seed, args):
             if bad >= args.patience:
                 break
     net.load_state_dict(best_state)
-    return predict(Xe)
+    return predict(Xe), predict_proba(Xe)
 
 
 # ---------------------------------------------------------------------------
@@ -422,6 +513,11 @@ def summarize(out):
             tab["gap_official_minus_lodo"] = tab.official_icbhi - tab.lodo_icbhi
         print("\nTổng hợp (official vs trung bình LODO):")
         print(tab.round(3))
+        if "auc_macro_ovr" in g.columns:
+            cal = g.groupby("model").agg(auc_macro_ovr=("auc_macro_ovr", "mean"), brier=("brier", "mean"),
+                                         calib_slope=("calib_slope_abnormal", "mean"))
+            print("\nAUC / Brier / calibration slope (trung bình các fold+seed, tag này):")
+            print(cal.round(3))
 
 
 # ---------------------------------------------------------------------------
@@ -444,6 +540,8 @@ def main():
     ap.add_argument("--norm", choices=["none", "peak"], default="none")
     ap.add_argument("--no_bandpass", action="store_true")
     ap.add_argument("--copd_only", action="store_true")
+    ap.add_argument("--no_specaugment", action="store_true",
+                     help="tắt SpecAugment khi train cnn/crnn (ablation augmentation)")
     ap.add_argument("--summary", action="store_true")
     args = ap.parse_args()
 
@@ -461,7 +559,8 @@ def main():
         df, mel, vec = df.iloc[keep].reset_index(drop=True), mel[keep], vec[keep]
         print(f"[INFO] copd_only: còn {len(df)} chu kỳ, {df.patient_id.nunique()} bệnh nhân")
 
-    tag = f"norm={args.norm},bp={int(not args.no_bandpass)},copd={int(args.copd_only)}"
+    tag = (f"norm={args.norm},bp={int(not args.no_bandpass)},copd={int(args.copd_only)},"
+           f"spec={int(not args.no_specaugment)}")
     res_path = os.path.join(args.out, "results.csv")
     done = set()
     if os.path.exists(res_path):
@@ -479,16 +578,17 @@ def main():
                         continue
                     t0 = time.time()
                     if model in ("logreg", "svm", "rf"):
-                        pred = fit_predict_sklearn(model, vec[tr], y[tr], vec[te], seed)
+                        pred, proba = fit_predict_sklearn(model, vec[tr], y[tr], vec[te], seed)
                     else:
-                        pred = fit_predict_dl(model, mel[tr].astype(np.float32), y[tr], pat[tr],
-                                              mel[te].astype(np.float32), seed, args)
-                    m = evaluate(y[te], pred, pat[te])
+                        pred, proba = fit_predict_dl(model, mel[tr].astype(np.float32), y[tr], pat[tr],
+                                                     mel[te].astype(np.float32), seed, args)
+                    m = evaluate(y[te], pred, pat[te], proba=proba)
                     row = {"tag": tag, "model": model, "fold": fold, "seed": seed, "n_train": len(tr),
                            "n_test": len(te), "n_removed_from_train": removed, **m, "secs": round(time.time() - t0, 1)}
                     pd.DataFrame([row]).to_csv(res_path, mode="a", header=not os.path.exists(res_path), index=False)
                     print(f"[{fold:>16}] {model:>6} seed{seed}: ICBHI={m['icbhi']:.3f} "
                           f"(Se={m['se']:.3f}, Sp={m['sp']:.3f}) macroF1={m['macro_f1']:.3f} "
+                          f"AUC={m['auc_macro_ovr']:.3f} Brier={m['brier']:.3f} "
                           f"| train={len(tr)} test={len(te)} | {row['secs']}s")
     print(f"\nKết quả: {res_path}   |   gom bảng: python icbhi_train.py --summary --out {args.out}")
 
