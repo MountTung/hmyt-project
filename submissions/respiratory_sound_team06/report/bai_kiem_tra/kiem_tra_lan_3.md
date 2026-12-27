@@ -18,7 +18,7 @@ Thư mục nộp: `submissions/respiratory_sound_team06/`. Đường dẫn file:
 | Gap KT1-2: lớp thiểu số yếu | KT1 II.2 | Cải thiện/báo cáo Wheeze, Both | Đã báo cáo recall từng lớp; **chưa giải quyết** (CRNN official: Wheeze 34,0; Both 25,2) | `results.csv` cột `rec_*` |
 | Gap G1: đánh giá thiết bị chưa thấy | KT1 gap 3 / KT2 A3 | LODO, gộp Littmann, cặp AKG↔Litt3200, mốc hằng số 50 | LODO và mốc 50: xong. Gộp Littmann, cặp AKG↔Litt3200: **chưa chạy** | `results.csv` (fold `lodo_*`) |
 | Gap G2: so sánh cổ điển, CNN, CRNN cùng giao thức | KT2 A3 | 5 họ mô hình, cùng fold | Xong, seed 0 | 25 dòng tag `spec=1` trong `results.csv` |
-| Gap G3: ảnh hưởng tiền xử lý | KT2 A3 | band-pass, chuẩn hóa, sr/độ dài, COPD-only | Band-pass, peak norm, COPD-only: có file (chỉ mô hình cổ điển). 3,5 s: **thiếu file kết quả**. Đổi sampling rate: **chưa chạy** | `results/runs_team06/results.csv` |
+| Gap G3: ảnh hưởng tiền xử lý | KT2 A3 | band-pass, chuẩn hóa, sr/độ dài, COPD-only | Band-pass, peak norm, COPD-only: có file (chỉ mô hình cổ điển). 3,5 s: có file từ lần chạy lại 27/12. Đổi sampling rate: **chưa chạy** | `results/runs_team06/results.csv`, `results/runs_repro_dur35/results.csv` |
 | Baseline | KT1 II.2 | LR/SVM, CatBoost, CNN 2D; sau đó CRNN, AST fine-tune | LR, SVM, CNN, CRNN: xong; thêm RF. **CatBoost và AST chưa chạy** | `src/icbhi_train.py:345-363`, `:417` |
 | Cách chia tập / leakage | KT1 Phần IV | Chia theo patient_id; fit chỉ trên train; `assert isdisjoint` | Chia và fit: đạt. `assert` **trước đây chưa có**, thêm ở bài này | `src/icbhi_train.py:227-230, 241, 252, 349, 431-433` |
 | Tiền xử lý wavelet | KT1 Phần IV | Khử trôi đường nền bằng DWT | **Không làm**; chỉ band-pass | `src/icbhi_train.py:154-158` |
@@ -115,6 +115,17 @@ flowchart LR
 
 **Chạy lại ngày 27/12/2026** (`bash src/run_all.sh`, seed 0, `results/runs_repro/results.csv`, SHA-256 `90dd75be1c93f40f4b9dbcfb98a6c80a3deb0fbb884c017cd8963ddb0527521c`). Mô hình cổ điển tái lập được (lệch ≤0,34 điểm). Mô hình sâu **không ổn định**: CNN lệch tới 15,7 điểm ở một fold, CRNN tới 3,1 (khi bật SpecAugment) và 10,1 (khi tắt).
 
+**Ablation tiền xử lý chạy lại** (LODO, ICBHI Score trung bình 4 thiết bị, LR / SVM / RF):
+
+| Cấu hình | KT2 B2 | Chạy lại 27/12 | File |
+|---|---|---|---|
+| Bỏ band-pass | 36,1 / 44,7 / 49,8 | 36,2 / 44,7 / 49,8 | `results/runs_repro_ablation/results.csv` (SHA-256 `6697d8d6…d189`) |
+| Peak norm | 34,1 / 43,1 / 46,9 | 34,2 / 43,1 / 47,0 | như trên |
+| COPD-only | 27,9 / 44,6 / 46,6 | 27,8 / 44,7 / 46,6 | như trên |
+| Đoạn 3,5 s | 35,6 / 46,7 / 49,5 | 35,6 / 46,7 / 49,6 | `results/runs_repro_dur35/results.csv` (SHA-256 `da16b718…98a4`) |
+
+Mọi ô lệch không quá 0,1 điểm. Số 3,5 s trước đây không có file, nay đã truy vết được.
+
 **Ảnh hưởng của hai bệnh nhân chung 156, 218** (bỏ 117 chu kỳ khỏi train, so trong cùng lần chạy):
 
 | Mô hình | Official | Official đã bỏ 156/218 (95% CI) | Chênh |
@@ -193,7 +204,7 @@ Hai PR, người review (20233952) khác tác giả (20233986). PR #1 được r
 | requirements.txt cố định phiên bản; README có lệnh tái lập | Đạt | `requirements.txt`, `src/run_all.sh`; chạy lại 27/12 trên Colab, torch 2.15.0+cu132 | |
 | Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI | **Chưa** | Có Se, Sp, F1, AUC; CI chỉ cho ICBHI Score | Thêm PR-AUC, CI cho Se/AUC |
 | XAI + phân tích lỗi | **Chưa** (XAI) | Phân tích lỗi: recall từng lớp (`results.csv`) | XAI trước Final |
-| Số liệu truy vết được tới output | Đạt một phần | 3 `results.csv`; thiếu kết quả 3,5 s | Commit kết quả `runs_repro_dur35` |
+| Số liệu truy vết được tới output | Đạt một phần | 5 file `results.csv`, gồm cả 3,5 s | Đối chiếu nốt số trong bài báo; công cụ tự động chưa khớp hết |
 | Trích dẫn có trong .bib, DOI đã xác minh | **Chưa** | Không có `.bib` | Xuất từ Mendeley |
 | AI Disclosure + docs/ai_disclosure_log.md | Đạt | `report/paper.pdf`, `docs/ai_disclosure_log.md` | |
 
@@ -313,7 +324,7 @@ Vai trò đã khai ở KT2: 20233986 --- y văn, gap, báo cáo; 20233952 --- hu
 | Chú thích chu kỳ, chẩn đoán, split | Thô (metadata) | `.txt` | 6.898 chu kỳ |
 | Đặc trưng | Dẫn xuất | `.npz`: log-Mel 6.898×64×157 (float16), vector 6.898×90 (float32) | khoảng 141 MB (tính từ kích thước mảng, chưa nén) |
 | Trọng số mô hình | Dẫn xuất | Không lưu (`icbhi_train.py` không gọi `torch.save`) | --- |
-| Kết quả | Dẫn xuất | `.csv` tổng hợp theo mô hình/fold | 3 file (2 lượt gốc, 1 lượt chạy lại) |
+| Kết quả | Dẫn xuất | `.csv` tổng hợp theo mô hình/fold | 5 file (2 lượt gốc, 3 file chạy lại) |
 
 **2. Công cụ, mã nguồn.** Python 3.13 (kiểm thử), numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn 1.10.0, librosa 1.0.1, soundfile 0.14.0, matplotlib 3.11.2, torch (Colab, phiên bản không ghi). Mã ở `src/`, quản lý bằng Git.
 
